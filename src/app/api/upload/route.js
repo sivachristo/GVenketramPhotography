@@ -1,28 +1,44 @@
 import { NextResponse } from "next/server";
+import sharp from "sharp";
 import { uploadToCloudinary, isCloudinaryConfigured, compressBufferForCloudinary, CLOUDINARY_MAX_UPLOAD_BYTES } from "@/lib/cloudinary";
 import { assertSupabaseUploadAllowed } from "@/lib/storageGuard";
 import { formatTitleFromFilename } from "@/utils/formatTitle";
 
+const WEB_NATIVE_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+  "image/gif",
+]);
+const DIRECT_UPLOAD_MAX_BYTES = 9.5 * 1024 * 1024;
 
 /**
- * Compress any incoming image to WebP via Sharp.
- * - Bypasses Sharp's default 268MP pixel safety cap
- * - Resizes down to max 2560px on longest side (keeps aspect ratio)
- * - Converts to WebP at quality 80
- * Returns { buffer, width, height, uniqueFilename }
+ * Prepares an incoming image for Cloudinary:
+ * - Web-native images under 9.5 MB pass through untouched so their embedded
+ *   ICC color profile and full quality stay intact.
+ * - Larger files or non-web formats (e.g. TIFF) are compressed via Sharp
+ *   with `.keepIccProfile()` to preserve color accuracy.
  */
-async function compressToWebP(file) {
+async function prepareBufferForUpload(file) {
   const bytes = await file.arrayBuffer();
   const inputBuffer = Buffer.from(bytes);
 
-  // Build the output filename — always .webp regardless of input type
-  const baseName = file.name
-    .toLowerCase()
-    .replace(/\.[^/.]+$/, "")           // strip extension
-    .replace(/[^a-z0-9]/g, "-")         // sanitise
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-  const uniqueFilename = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}-${baseName}.webp`;
+  const isWebNative =
+    WEB_NATIVE_TYPES.has((file.type || "").toLowerCase()) ||
+    /\.(jpe?g|png|webp|avif|gif)$/i.test(file.name || "");
+
+  if (isWebNative && inputBuffer.length <= DIRECT_UPLOAD_MAX_BYTES) {
+    const meta = await sharp(inputBuffer, { limitInputPixels: false, failOn: "none" })
+      .metadata()
+      .catch(() => ({}));
+    return {
+      buffer: inputBuffer,
+      width: meta.width || 0,
+      height: meta.height || 0,
+    };
+  }
 
   let { buffer, width, height } = await compressBufferForCloudinary(inputBuffer);
   if (buffer.length > CLOUDINARY_MAX_UPLOAD_BYTES) {
@@ -33,15 +49,13 @@ async function compressToWebP(file) {
     buffer,
     width,
     height,
-    uniqueFilename,
   };
 }
 
 async function processSingleFile(file) {
   const formattedTitle = formatTitleFromFilename(file.name);
 
-  // --- Compress to WebP first ---
-  const { buffer, width, height } = await compressToWebP(file);
+  const { buffer, width, height } = await prepareBufferForUpload(file);
 
   const stored = {
     title: formattedTitle,

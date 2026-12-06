@@ -32,6 +32,7 @@ export async function compressBufferForCloudinary(inputBuffer) {
     const { data, info } = await sharp(inputBuffer, { limitInputPixels: false, failOn: "none" })
       .rotate()
       .resize({ width: edge, height: edge, fit: "inside", withoutEnlargement: true })
+      .keepIccProfile()
       .webp({ quality })
       .toBuffer({ resolveWithObject: true });
     buffer = data;

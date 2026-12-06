@@ -10,8 +10,9 @@ export async function POST(request) {
 
   const body = await request.json().catch(() => ({}));
   const folder = ALLOWED_FOLDERS.has(body.folder) ? body.folder : "portfolio";
+  const format = body.format === "jpg" ? "jpg" : undefined;
   const timestamp = Math.round(Date.now() / 1000);
-  const paramsToSign = { folder, timestamp };
+  const paramsToSign = format ? { folder, format, timestamp } : { folder, timestamp };
   const signature = cloudinary.utils.api_sign_request(
     paramsToSign,
     process.env.CLOUDINARY_API_SECRET
@@ -21,6 +22,7 @@ export async function POST(request) {
     signature,
     timestamp,
     folder,
+    ...(format ? { format } : {}),
     cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
     apiKey: process.env.CLOUDINARY_API_KEY,
   });
