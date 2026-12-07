@@ -183,12 +183,6 @@ export default function AboutContent({ initialData }) {
                 <div className="absolute inset-0 bg-[#A97C5B]/5 group-hover:bg-transparent transition-colors duration-1000 pointer-events-none" />
               </div>
 
-              {/* Minimalist Photographer Caption Plate */}
-              <div className="px-3.5 py-2.5 rounded-lg bg-[#faf8f5] border border-[#e6e2d8] flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-neutral-500 font-medium">
-                <span>{imageAlt || "Portrait"}</span>
-                <span className="text-[#A97C5B]">Studio GVR</span>
-              </div>
-
               {/* Visual Decorative Accent Corners */}
               <div className="absolute -bottom-4 -left-4 -z-10 w-24 h-24 border-l border-b border-[#A97C5B]/30 rounded-bl-2xl hidden sm:block" />
               <div className="absolute -top-4 -right-4 -z-10 w-24 h-24 border-r border-t border-[#A97C5B]/30 rounded-tr-2xl hidden sm:block" />

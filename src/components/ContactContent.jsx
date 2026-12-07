@@ -60,6 +60,9 @@ export default function ContactContent({ initialData }) {
   }
 
   const hasTitle = titleHighlight.trim();
+  const titleMatch = hasTitle.match(/^(.*?)\s+(photography)$/i);
+  const titleMain = titleMatch ? titleMatch[1] : hasTitle;
+  const titleSub = titleMatch ? titleMatch[2] : "";
   const hasDescription = description.trim();
   const hasContactDetails = contactDetails.length > 0;
   const hasLeftPanel = hasTitle || hasDescription || hasContactDetails;
@@ -79,8 +82,18 @@ export default function ContactContent({ initialData }) {
             >
               {hasTitle && (
                 <div>
-                  <h1 className="text-3xl sm:text-4xl font-brand font-normal uppercase tracking-widest leading-tight" style={{ color: "#A97C5B" }}>
-                    {titleHighlight}
+                  <h1
+                    className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 uppercase leading-tight"
+                    style={{ color: "#A97C5B" }}
+                  >
+                    <span className="font-brand text-2xl sm:text-3xl font-normal tracking-[0.14em]">
+                      {titleMain}
+                    </span>
+                    {titleSub && (
+                      <span className="font-sans text-[11px] sm:text-xs font-light tracking-[0.25em] opacity-80">
+                        {titleSub}
+                      </span>
+                    )}
                   </h1>
                 </div>
               )}

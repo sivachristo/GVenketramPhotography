@@ -108,7 +108,7 @@ export default function HeroBackgroundSlider({ images }) {
 
     const timer = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % slideImages.length);
-    }, 5000); // 6-second interval (decreased by 2 seconds from 8s)
+    }, 4000); // 4-second interval
 
     return () => clearInterval(timer);
   }, [slideImages.length, safeIndex]);
